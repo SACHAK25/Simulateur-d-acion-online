@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulateur d'Action Online SK — Construis & analyse ton portefeuille</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0b1628; --ink2:#0f1e36; --ink3:#162844; --line:#1d3254; --line2:#2d4e7c;
+  --t1:#f0f4f8; --t2:#8aaec8; --t3:#4a6b8a;
+  --gold:#e63946; --gold2:#f25460; --gd:rgba(230,57,70,.12); --gd2:rgba(230,57,70,.06);
+  --em:#22c55e; --emd:rgba(34,197,94,.12);
+  --rb:#ef4444; --rbd:rgba(239,68,68,.12);
+  --sk:#60a5fa; --skd:rgba(96,165,250,.1);
+  --am:#f59e0b; --amd:rgba(245,158,11,.1);
+  --serif:'Playfair Display',serif; --sans:'DM Sans',sans-serif; --mono:'DM Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--ink);color:var(--t1);font-family:var(--sans);font-size:15px;line-height:1.65;overflow-x:hidden;}
+::-webkit-scrollbar{width:5px;} ::-webkit-scrollbar-track{background:var(--ink2);} ::-webkit-scrollbar-thumb{background:var(--line2);border-radius:3px;}
+
+nav{background:rgba(11,22,40,.96);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:100;}
+.ni{max-width:1080px;margin:0 auto;padding:0 28px;height:56px;display:flex;align-items:center;justify-content:space-between;}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;}
+.lm{width:26px;height:26px;background:var(--gold);border-radius:6px;display:flex;align-items:center;justify-content:center;}
+.lm svg{width:13px;height:13px;}
+.lt{font-family:var(--serif);font-size:13px;color:var(--t1);letter-spacing:.01em;}
+.nm{display:flex;gap:4px;}
+.nl{padding:6px 13px;border-radius:100px;font-size:13px;font-weight:500;color:var(--t2);text-decoration:none;transition:all .2s;border:1px solid transparent;}
+.nl:hover{color:var(--t1);border-color:var(--line2);}
+@media(max-width:540px){.nm{display:none;}}
+
+/* HERO */
+.hero{position:relative;padding:88px 28px 76px;border-bottom:1px solid var(--line);overflow:hidden;}
+.hbg{position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:56px 56px;opacity:.2;}
+.hglow{position:absolute;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(230,57,70,.09) 0%,transparent 70%);top:-250px;right:-150px;pointer-events:none;}
+.hi{max-width:1080px;margin:0 auto;position:relative;z-index:1;display:grid;grid-template-columns:1fr 340px;gap:60px;align-items:center;}
+@media(max-width:740px){.hi{grid-template-columns:1fr;gap:40px;}}
+.htag{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--gold);text-transform:uppercase;margin-bottom:18px;}
+.hdot{width:6px;height:6px;background:var(--em);border-radius:50%;animation:blink 2s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+h1{font-family:var(--serif);font-size:clamp(36px,5.5vw,60px);line-height:1.06;letter-spacing:-.02em;margin-bottom:18px;}
+h1 em{font-style:italic;color:var(--gold);}
+.hsub{font-size:15px;color:var(--t2);line-height:1.82;margin-bottom:30px;max-width:470px;}
+.hsub strong{color:var(--t1);font-weight:500;}
+.ctarow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.btnp{display:inline-flex;align-items:center;gap:7px;background:var(--gold);color:var(--ink);font-family:var(--sans);font-size:14px;font-weight:600;padding:12px 24px;border-radius:100px;cursor:pointer;border:none;text-decoration:none;transition:all .2s;letter-spacing:.01em;}
+.btnp:hover{background:var(--gold2);transform:translateY(-1px);}
+.btng{display:inline-flex;align-items:center;gap:6px;background:none;color:var(--t2);font-family:var(--sans);font-size:14px;font-weight:500;padding:11px 20px;border-radius:100px;cursor:pointer;border:1px solid var(--line2);text-decoration:none;transition:all .2s;}
+.btng:hover{color:var(--t1);border-color:var(--line2);}
+.hticker{background:var(--ink2);border:1px solid var(--line);border-radius:14px;overflow:hidden;}
+.hth{padding:13px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;}
+.hthl{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--t3);text-transform:uppercase;}
+.hthr{display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:10px;color:var(--em);}
+.hthr span{width:5px;height:5px;background:var(--em);border-radius:50%;}
+.trow{display:flex;align-items:center;justify-content:space-between;padding:10px 18px;transition:background .15s;}
+.trow:hover{background:var(--ink3);}
+.trl{display:flex;align-items:center;gap:10px;}
+.tic{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;font-family:var(--mono);flex-shrink:0;}
+.tn{font-size:13px;font-weight:500;}
+.ts{font-size:11px;color:var(--t3);}
+.tp{font-family:var(--mono);font-size:13px;font-weight:500;}
+.up{color:var(--em);} .dn{color:var(--rb);}
+
+/* CHAPTERS */
+.ch{padding:68px 28px;border-bottom:1px solid var(--line);}
+.chi{max-width:1080px;margin:0 auto;}
+.eye{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.enum{font-family:var(--mono);font-size:11px;color:var(--t3);letter-spacing:.1em;}
+.eline{flex:1;max-width:36px;height:1px;background:var(--line2);}
+.etag{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--gold);text-transform:uppercase;}
+.cht{font-family:var(--serif);font-size:clamp(22px,3.5vw,34px);letter-spacing:-.01em;margin-bottom:10px;color:var(--t1);}
+.chd{font-size:14px;color:var(--t2);line-height:1.78;max-width:580px;}
+
+/* MARKETS */
+.mg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:36px;}
+@media(max-width:720px){.mg{grid-template-columns:1fr 1fr;}}
+@media(max-width:460px){.mg{grid-template-columns:1fr;}}
+.mc{background:var(--ink2);border:1px solid var(--line);border-radius:14px;padding:22px;transition:all .22s;position:relative;overflow:hidden;}
+.mc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;border-radius:14px 14px 0 0;}
+.mc:hover{border-color:var(--line2);transform:translateY(-2px);}
+.cg::before{background:var(--gold);} .ce::before{background:var(--em);} .cs::before{background:var(--sk);}
+.ca::before{background:var(--am);} .cr::before{background:var(--rb);} .ct::before{background:var(--t3);}
+.mi{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;margin-bottom:14px;flex-shrink:0;}
+.mi svg,.rb2 svg{width:18px;height:18px;}
+.cg .mi{background:rgba(230,57,70,.12);color:var(--gold);}
+.ce .mi{background:rgba(34,197,94,.11);color:var(--em);}
+.cs .mi{background:rgba(96,165,250,.11);color:var(--sk);}
+.ca .mi{background:rgba(245,158,11,.11);color:var(--am);}
+.cr .mi{background:rgba(230,57,70,.12);color:var(--gold);}
+.ct .mi{background:rgba(74,107,138,.14);color:var(--t2);}
+.mn{font-size:14px;font-weight:600;margin-bottom:6px;}
+.md{font-size:12px;color:var(--t2);line-height:1.7;margin-bottom:14px;}
+.pills{display:flex;gap:6px;flex-wrap:wrap;}
+.pill{font-size:11px;font-weight:500;padding:3px 9px;border-radius:100px;border:1px solid;}
+.pe{color:var(--em);border-color:rgba(29,184,122,.3);}
+.pr{color:var(--rb);border-color:rgba(224,82,82,.3);}
+.pa{color:var(--am);border-color:rgba(232,168,58,.3);}
+.ps{color:var(--sk);border-color:rgba(74,158,255,.3);}
+
+/* RISKS */
+.rg{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:36px;}
+@media(max-width:640px){.rg{grid-template-columns:1fr;}}
+.rc{background:var(--ink2);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;grid-template-columns:44px 1fr;gap:16px;align-items:start;}
+.rb2{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.rbg{background:var(--gd);color:var(--gold);} .rbr{background:var(--rbd);color:var(--rb);} .rbs{background:var(--skd);color:var(--sk);} .rba{background:var(--amd);color:var(--am);} .rbe{background:var(--emd);color:var(--em);}
+.rt{font-size:14px;font-weight:600;margin-bottom:5px;}
+.rb3{font-size:12px;color:var(--t2);line-height:1.7;}
+.rl{display:inline-flex;align-items:center;gap:4px;margin-top:8px;font-family:var(--mono);font-size:10px;letter-spacing:.06em;padding:3px 9px;border-radius:100px;border:1px solid;}
+.rlh{color:var(--rb);border-color:rgba(224,82,82,.3);}
+.rlm{color:var(--am);border-color:rgba(232,168,58,.3);}
+.rll{color:var(--em);border-color:rgba(29,184,122,.3);}
+
+/* GLOSSARY */
+.gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:36px;}
+.gi{background:var(--ink2);border:1px solid var(--line);border-radius:12px;padding:18px 20px;}
+.gterm{font-size:13px;font-weight:600;color:var(--gold);margin-bottom:6px;}
+.gdef{font-size:12px;color:var(--t2);line-height:1.7;}
+.gf{font-family:var(--mono);font-size:10px;color:var(--t3);background:var(--ink3);padding:4px 9px;border-radius:6px;margin-top:8px;display:inline-block;}
+
+/* SIM */
+.siml{display:grid;grid-template-columns:260px 1fr;gap:18px;margin-top:36px;align-items:start;}
+@media(max-width:840px){.siml{grid-template-columns:1fr;}}
+
+.psb{background:var(--ink2);border:1px solid var(--line);border-radius:14px;overflow:hidden;position:sticky;top:66px;}
+.psbh{padding:16px 18px;border-bottom:1px solid var(--line);}
+.psbt{font-size:13px;font-weight:600;margin-bottom:2px;}
+.psbs{font-size:11px;color:var(--t3);}
+.pcats{display:flex;gap:4px;flex-wrap:wrap;padding:10px;}
+.cb{font-size:11px;font-weight:500;padding:4px 10px;border-radius:100px;border:1px solid var(--line);background:none;color:var(--t3);cursor:pointer;transition:all .15s;font-family:var(--sans);}
+.cb:hover{color:var(--t1);border-color:var(--line2);}
+.cb.on{background:var(--gd2);border-color:var(--gold);color:var(--gold);}
+.plist{padding:6px;max-height:400px;overflow-y:auto;}
+.pi{padding:10px 12px;border-radius:8px;cursor:pointer;transition:all .15s;border:1px solid transparent;}
+.pi:hover{background:var(--ink3);border-color:var(--line);}
+.pi.sel{background:var(--gd);border-color:rgba(230,57,70,.3);}
+.pin{font-size:13px;font-weight:500;color:var(--t1);margin-bottom:2px;}
+.pim{font-size:11px;color:var(--t3);}
+.pb{display:inline-block;font-size:10px;font-weight:500;padding:1px 7px;border-radius:100px;margin-left:6px;vertical-align:middle;}
+.pb-safe{background:var(--emd);color:var(--em);}
+.pb-med{background:var(--amd);color:var(--am);}
+.pb-high{background:var(--rbd);color:var(--rb);}
+
+.ip{background:var(--ink2);border:1px solid var(--line);border-radius:14px;overflow:hidden;}
+.iph{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.ipn{font-size:15px;font-weight:600;}
+.ips{font-size:12px;color:var(--t3);margin-top:2px;}
+.baddl{display:flex;align-items:center;gap:5px;background:none;border:1px solid var(--line2);border-radius:8px;padding:7px 13px;font-family:var(--sans);font-size:12px;font-weight:500;color:var(--t2);cursor:pointer;transition:all .15s;}
+.baddl:hover{border-color:var(--gold);color:var(--gold);}
+.thead{display:grid;grid-template-columns:2.2fr 1fr 1fr 34px;gap:8px;padding:10px 22px;background:var(--ink3);border-bottom:1px solid var(--line);}
+.th{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--t3);text-transform:uppercase;display:flex;align-items:center;gap:4px;}
+.tq{width:14px;height:14px;border-radius:50%;background:var(--line2);color:var(--t3);font-size:8px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;cursor:help;position:relative;flex-shrink:0;}
+.tq:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100%+6px);left:50%;transform:translateX(-50%);background:var(--ink3);border:1px solid var(--line2);color:var(--t1);font-size:11px;font-weight:400;padding:7px 12px;border-radius:8px;white-space:nowrap;z-index:99;pointer-events:none;font-family:var(--sans);}
+.ra{padding:10px 14px;min-height:80px;display:flex;flex-direction:column;gap:5px;}
+.sr{display:grid;grid-template-columns:2.2fr 1fr 1fr 34px;gap:8px;align-items:center;animation:si .18s ease;}
+@keyframes si{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+input[type=text],input[type=number]{width:100%;background:var(--ink3);border:1px solid var(--line);border-radius:8px;color:var(--t1);font-family:var(--sans);font-size:13px;padding:9px 12px;outline:none;transition:all .15s;}
+input:focus{border-color:var(--gold);background:rgba(201,168,76,.04);}
+input::placeholder{color:var(--t3);}
+.bd{width:30px;height:36px;background:none;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--t3);font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.bd:hover{border-color:var(--rb);color:var(--rb);background:var(--rbd);}
+.ipf{padding:14px 22px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.wb{flex:1;min-width:150px;}
+.wbt{display:flex;justify-content:space-between;margin-bottom:5px;font-size:12px;color:var(--t2);}
+.wbv{font-family:var(--mono);font-size:12px;}
+.wbtr{height:4px;background:var(--line);border-radius:100px;overflow:hidden;}
+.wbf{height:100%;border-radius:100px;transition:width .3s,background .3s;}
+.wbm{font-size:11px;margin-top:4px;color:var(--t3);}
+.bgo{background:var(--gold);color:var(--ink);font-family:var(--sans);font-size:14px;font-weight:600;padding:11px 26px;border-radius:100px;border:none;cursor:pointer;transition:all .2s;letter-spacing:.01em;}
+.bgo:hover{background:var(--gold2);}
+
+/* RESULTS */
+#res{display:none;animation:fu .35s ease;}
+@keyframes fu{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.rh{background:linear-gradient(135deg,var(--ink2),var(--ink3));border:1px solid var(--line);border-radius:14px;padding:22px 26px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.rht{font-family:var(--serif);font-size:20px;letter-spacing:-.01em;}
+.rhs{font-size:12px;color:var(--t3);margin-top:3px;}
+.bred{background:none;border:1px solid var(--line2);border-radius:8px;color:var(--t2);font-family:var(--sans);font-size:12px;font-weight:500;padding:7px 14px;cursor:pointer;transition:all .15s;}
+.bred:hover{border-color:var(--gold);color:var(--gold);}
+.kg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px;}
+@media(max-width:580px){.kg{grid-template-columns:1fr 1fr;}}
+.kc{background:var(--ink2);border:1px solid var(--line);border-radius:12px;padding:16px 18px;position:relative;overflow:hidden;}
+.kcl{position:absolute;top:0;left:0;right:0;height:2px;border-radius:12px 12px 0 0;}
+.klab{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--t3);text-transform:uppercase;margin-bottom:8px;}
+.kval{font-family:var(--mono);font-size:22px;font-weight:500;}
+.vp{color:var(--em);} .vn{color:var(--rb);} .vg{color:var(--gold);} .vt{color:var(--t1);}
+.ksub{font-size:11px;color:var(--t3);margin-top:4px;}
+.ib{border-radius:10px;padding:14px 18px;margin-bottom:14px;border-left:3px solid;font-size:13px;line-height:1.75;}
+.ig{background:var(--emd);border-color:var(--em);color:#a7f3d0;}
+.iw{background:var(--amd);border-color:var(--am);color:#fde68a;}
+.ir{background:var(--rbd);border-color:var(--rb);color:#fca5a5;}
+.ii{background:var(--skd);border-color:var(--sk);color:#bae6fd;}
+.c2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+@media(max-width:540px){.c2{grid-template-columns:1fr;}}
+.cb2{background:var(--ink2);border:1px solid var(--line);border-radius:14px;padding:20px 22px;}
+.cbt{font-size:14px;font-weight:600;margin-bottom:4px;}
+.cbs{font-size:12px;color:var(--t3);margin-bottom:16px;line-height:1.55;}
+.leg{display:flex;flex-direction:column;gap:7px;margin-top:12px;}
+.lr{display:flex;align-items:center;gap:9px;font-size:12px;}
+.ld{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.ln{flex:1;color:var(--t2);}
+.lp{font-family:var(--mono);font-size:11px;color:var(--t3);}
+.sc{text-align:center;padding:4px 0;}
+.sg{font-family:var(--serif);font-size:46px;letter-spacing:-.02em;margin-top:6px;}
+.st{font-size:12px;color:var(--t3);margin-top:5px;line-height:1.5;}
+.db2{background:var(--ink2);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:14px;}
+.dbt{font-size:14px;font-weight:600;margin-bottom:4px;}
+.dbs{font-size:12px;color:var(--t3);margin-bottom:16px;line-height:1.55;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--t3);text-transform:uppercase;padding:0 10px 10px;text-align:left;border-bottom:1px solid var(--line);}
+td{padding:10px;border-bottom:1px solid var(--ink3);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--ink3);}
+.tc{display:flex;align-items:center;gap:8px;font-weight:500;}
+.td{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.bc{display:flex;flex-direction:column;gap:3px;}
+.bt{height:3px;background:var(--line);border-radius:2px;width:60px;overflow:hidden;}
+.bf{height:100%;border-radius:2px;}
+.tg{font-size:10px;font-weight:600;padding:2px 8px;border-radius:100px;}
+.tgb{background:var(--emd);color:var(--em);}
+.tgw{background:var(--rbd);color:var(--rb);}
+.tips{background:linear-gradient(135deg,var(--gd),var(--gd2));border:1px solid rgba(201,168,76,.22);border-radius:14px;padding:20px 22px;margin-bottom:14px;}
+.tipst{font-size:14px;font-weight:600;color:var(--gold);margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.tipsi{display:flex;flex-direction:column;gap:9px;}
+.tipi{font-size:13px;color:var(--t2);line-height:1.7;padding-left:16px;position:relative;}
+.tipi::before{content:'→';position:absolute;left:0;color:var(--gold);font-size:12px;}
+
+footer{background:var(--ink2);border-top:1px solid var(--line);padding:48px 28px 36px;}
+.fi{max-width:1080px;margin:0 auto;}
+.fg{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:40px;margin-bottom:32px;}
+@media(max-width:600px){.fg{grid-template-columns:1fr;gap:24px;}}
+.fbr{font-family:var(--serif);font-size:19px;color:var(--t1);margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+.fbd{font-size:13px;color:var(--t3);line-height:1.7;max-width:250px;}
+.fc h5{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--t3);text-transform:uppercase;margin-bottom:12px;}
+.fc a{display:block;font-size:13px;color:var(--t2);text-decoration:none;margin-bottom:8px;transition:color .15s;}
+.fc a:hover{color:var(--gold);}
+.fb{border-top:1px solid var(--line);padding-top:22px;}
+.fl{font-size:12px;color:var(--t3);line-height:1.8;}
+.fl strong{color:var(--t2);}
+.fl em{font-style:normal;color:var(--gold);}
+/* === PROTECTION ANTI-COPIE === */
+*{-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;}
+input,textarea{-webkit-user-select:text;-moz-user-select:text;-ms-user-select:text;user-select:text;}
+</style>
+<script>
+/* Protection anti-copie et anti-inspection */
+(function(){
+  /* Bloquer clic droit */
+  document.addEventListener('contextmenu',function(e){e.preventDefault();return false;});
+  /* Bloquer raccourcis clavier dangereux */
+  document.addEventListener('keydown',function(e){
+    /* F12 */
+    if(e.key==='F12'){e.preventDefault();return false;}
+    /* Ctrl+Shift+I / Ctrl+Shift+J / Ctrl+Shift+C */
+    if(e.ctrlKey&&e.shiftKey&&(e.key==='I'||e.key==='i'||e.key==='J'||e.key==='j'||e.key==='C'||e.key==='c')){e.preventDefault();return false;}
+    /* Ctrl+U (voir source) */
+    if(e.ctrlKey&&(e.key==='u'||e.key==='U')){e.preventDefault();return false;}
+    /* Ctrl+S (sauvegarder) */
+    if(e.ctrlKey&&(e.key==='s'||e.key==='S')){e.preventDefault();return false;}
+    /* Cmd variantes pour Mac */
+    if(e.metaKey&&e.altKey&&(e.key==='i'||e.key==='I'||e.key==='j'||e.key==='J'||e.key==='c'||e.key==='C')){e.preventDefault();return false;}
+    if(e.metaKey&&(e.key==='u'||e.key==='U'||e.key==='s'||e.key==='S')){e.preventDefault();return false;}
+  });
+  /* Bloquer copier/coller du HTML */
+  document.addEventListener('copy',function(e){e.preventDefault();return false;});
+  document.addEventListener('cut',function(e){e.preventDefault();return false;});
+  /* Bloquer drag & drop */
+  document.addEventListener('dragstart',function(e){e.preventDefault();return false;});
+  /* Avertissement console */
+  var w='\n%c⚠ ATTENTION';var m='\n%cLe code source de ce site est protégé. Toute reproduction non autorisée est interdite.\n© Simulateur d\'Action Online SK — Tous droits réservés.';
+  console.log(w,'font-size:28px;color:#e63946;font-weight:bold;');
+  console.log(m,'font-size:14px;color:#f59e0b;');
+  /* Détection DevTools basique */
+  var dt=new Image();Object.defineProperty(dt,'id',{get:function(){document.body.innerHTML='<div style="display:flex;align-items:center;justify-content:center;height:100vh;background:#0b1628;color:#e63946;font-family:sans-serif;font-size:22px;text-align:center;padding:40px;">⚠ Inspection non autorisée.<br>Ce contenu est protégé.</div>';}});
+  setInterval(function(){console.log('%c','font-size:0;',dt);},3000);
+})();
+</script>
+</head>
+<body>
+
+<nav>
+  <div class="ni">
+    <a class="logo" href="#">
+      <div class="lm"><svg viewBox="0 0 14 14" fill="none" stroke="#0b1628" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,10 4,7 7,9 10,3 13,5"/></svg></div>
+      <span class="lt">Simulateur d'Action Online SK</span>
+    </a>
+    <div class="nm">
+      <a class="nl" href="#markets">Marchés</a>
+      <a class="nl" href="#risques">Risques</a>
+      <a class="nl" href="#glossaire">Glossaire</a>
+      <a class="nl" href="#sim">Simulateur</a>
+    </div>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hbg"></div>
+  <div class="hglow"></div>
+  <div class="hi">
+    <div>
+      <div class="htag"><span class="hdot"></span> Outil gratuit · Sans inscription</div>
+      <h1>Construis ton<br>portefeuille,<br><em>maintenant.</em></h1>
+      <p class="hsub">Franchement, quand j'ai commencé à investir, personne ne m'a expliqué clairement les bases. Ce simulateur, c'est ce que j'aurais voulu avoir. <strong>Choisis tes actifs, renseigne les poids et les performances</strong> — l'outil te dit exactement où tu en es.</p>
+      <div class="ctarow">
+        <a href="#sim" class="btnp">Lancer le simulateur →</a>
+        <a href="#markets" class="btng">Comprendre les marchés</a>
+      </div>
+    </div>
+    <div class="hticker">
+      <div class="hth"><span class="hthl">Quelques exemples</span><span class="hthr"><span></span>Simulation</span></div>
+      <div class="trow"><div class="trl"><div class="tic" style="background:rgba(29,184,122,.12);color:var(--em)">SP</div><div><div class="tn">S&amp;P 500</div><div class="ts">Indice américain</div></div></div><span class="tp up">+24.2%</span></div>
+      <div class="trow"><div class="trl"><div class="tic" style="background:rgba(201,168,76,.12);color:var(--gold)">OR</div><div><div class="tn">Or (XAU)</div><div class="ts">Valeur refuge</div></div></div><span class="tp up">+13.2%</span></div>
+      <div class="trow"><div class="trl"><div class="tic" style="background:rgba(74,158,255,.12);color:var(--sk)">EUR</div><div><div class="tn">EUR/USD</div><div class="ts">Forex</div></div></div><span class="tp dn">−3.8%</span></div>
+      <div class="trow"><div class="trl"><div class="tic" style="background:rgba(224,82,82,.12);color:var(--rb)">KER</div><div><div class="tn">Kering</div><div class="ts">Luxe · CAC 40</div></div></div><span class="tp dn">−22.4%</span></div>
+      <div class="trow"><div class="trl"><div class="tic" style="background:rgba(29,184,122,.12);color:var(--em)">NV</div><div><div class="tn">Nvidia</div><div class="ts">Tech · NASDAQ</div></div></div><span class="tp up">+171%</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="ch" id="markets">
+  <div class="chi">
+    <div class="eye"><span class="enum">01</span><span class="eline"></span><span class="etag">Les marchés</span></div>
+    <h2 class="cht">Où est-ce qu'on investit ?</h2>
+    <p class="chd">Il existe des dizaines de façons de placer son argent. Voici les principales classes d'actifs — chacune a ses règles, ses risques et son potentiel de gain.</p>
+    <div class="mg">
+      <div class="mc cg"><div class="mi"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,13 5,9 9,11 13,4 17,6"/><polyline points="13,4 17,4 17,8"/></svg></div><div class="mn">Actions (equity)</div><div class="md">Tu achètes une part d'une entreprise cotée. Si elle croît, ton capital aussi. Rendement historique : ~7–10%/an sur le long terme. Les actions US (Apple, Nvidia) et européennes (LVMH, Airbus) sont les plus accessibles.</div><div class="pills"><span class="pill pa">Rendement élevé</span><span class="pill pr">Volatilité forte</span></div></div>
+      <div class="mc ce"><div class="mi"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="1" width="7" height="7" rx="1.5"/><rect x="10" y="1" width="7" height="7" rx="1.5"/><rect x="1" y="10" width="7" height="7" rx="1.5"/><rect x="10" y="10" width="7" height="7" rx="1.5"/></svg></div><div class="mn">ETF & Indices</div><div class="md">Un ETF regroupe des centaines d'actions en un seul produit. Le S&amp;P 500 ETF te donne une exposition aux 500 plus grandes entreprises américaines pour quelques euros. Le meilleur outil pour commencer.</div><div class="pills"><span class="pill pe">Diversification auto</span><span class="pill pa">Frais faibles</span></div></div>
+      <div class="mc cs"><div class="mi"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h12"/><polyline points="11,3 14,6 11,9"/><path d="M16 12H4"/><polyline points="7,9 4,12 7,15"/></svg></div><div class="mn">Forex & Devises</div><div class="md">Echanger des devises : EUR/USD, USD/JPY. Les gains dépendent des écarts de taux entre banques centrales. Marché à 6 000 milliards $/jour — le plus liquide au monde. Très spéculatif.</div><div class="pills"><span class="pill pr">Très spéculatif</span><span class="pill ps">Haute liquidité</span></div></div>
+      <div class="mc ca"><div class="mi"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="9,1 16,4.5 16,13.5 9,17 2,13.5 2,4.5"/></svg></div><div class="mn">Matières premières</div><div class="md">Or, pétrole, blé, cuivre. L'or est une valeur refuge en période de crise. Le pétrole dépend de l'OPEP et de la géopolitique. Ces actifs protègent contre l'inflation mais ne génèrent pas de revenus réguliers.</div><div class="pills"><span class="pill pe">Anti-inflation</span><span class="pill pa">Géopolitique</span></div></div>
+      <div class="mc cr"><div class="mi"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 17V8l7-6 7 6v9"/><path d="M7 17v-5h4v5"/><path d="M2 17h14"/></svg></div><div class="mn">Immobilier coté (REITs)</div><div class="md">Investir dans l'immobilier sans acheter de bien. Les REITs distribuent 90% de leurs revenus. Sensibles aux taux : quand la BCE monte les taux, les REITs baissent.</div><div class="pills"><span class="pill pe">Dividendes réguliers</span><span class="pill pa">Taux-dépendant</span></div></div>
+      <div class="mc ct"><div class="mi"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="8"/><path d="M1 9h16"/><path d="M9 1c-3 4-3 12 0 16M9 1c3 4 3 12 0 16"/></svg></div><div class="mn">Marchés émergents</div><div class="md">Inde, Brésil, Vietnam, Afrique du Sud. Croissance plus rapide que les marchés développés, mais risques plus élevés : instabilité politique, risque de change, moins de transparence.</div><div class="pills"><span class="pill pe">Fort potentiel</span><span class="pill pr">Risque pays</span></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="ch" id="risques">
+  <div class="chi">
+    <div class="eye"><span class="enum">02</span><span class="eline"></span><span class="etag">Les risques</span></div>
+    <h2 class="cht">Ce que personne ne te dit.</h2>
+    <p class="chd">Tout placement peut perdre de la valeur. Mieux vaut connaître ces risques avant de mettre son argent — pas après. Voici les six incontournables.</p>
+    <div class="rg">
+      <div class="rc"><div class="rb2 rbr"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,5 5,9 9,7 13,13 17,11"/><polyline points="13,13 17,13 17,9"/></svg></div><div><div class="rt">Risque de marché</div><div class="rb3">En cas de crise (2008, 2020), tous les actifs baissent simultanément. Aucun portefeuille n'y échappe. La seule protection : un horizon long terme et ne pas vendre dans la panique.</div><span class="rl rlh">Systémique · Non évitable</span></div></div>
+      <div class="rc"><div class="rb2 rba"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9A5 5 0 1 1 9 4"/><polyline points="9,4 14,4 14,9"/></svg></div><div><div class="rt">Risque de change</div><div class="rb3">Si tu investis en dollars et que l'euro s'apprécie de 10%, ton gain en USD est effacé en EUR. Investir à l'étranger = toujours prendre un risque de change. Les ETF hedgés couvrent ce risque.</div><span class="rl rlm">Partiellement couvert</span></div></div>
+      <div class="rc"><div class="rb2 rbg"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="9,2 17,5.5 9,9 1,5.5"/><polyline points="1,9 9,12.5 17,9"/><polyline points="1,12.5 9,16 17,12.5"/></svg></div><div><div class="rt">Risque sectoriel</div><div class="rb3">Le luxe européen a souffert en 2024 à cause du ralentissement chinois. Se concentrer sur un seul secteur amplifie ce risque. Un portefeuille diversifié répartit l'exposition entre industries différentes.</div><span class="rl rlm">Diversifiable</span></div></div>
+      <div class="rc"><div class="rb2 rbs"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17V2"/><path d="M3 2l12 3.5-12 4.5"/></svg></div><div><div class="rt">Risque politique</div><div class="rb3">Sanctions, nationalisations, conflits. En 2022, les actions russes ont perdu 90% en quelques semaines. Les marchés émergents sont particulièrement exposés. L'actualité géopolitique impacte directement tes positions.</div><span class="rl rlh">Non diversifiable</span></div></div>
+      <div class="rc"><div class="rb2 rbe"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2C9 2 3 8 3 12a6 6 0 0 0 12 0C15 8 9 2 9 2z"/></svg></div><div><div class="rt">Risque de liquidité</div><div class="rb3">Certains actifs sont difficiles à vendre rapidement sans brader le prix : immobilier physique, small caps, obligations peu traitées. En crise, la liquidité disparaît exactement quand on en a besoin.</div><span class="rl rll">Variable selon l'actif</span></div></div>
+      <div class="rc"><div class="rb2 rbr"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="10" width="4" height="7"/><rect x="7" y="6" width="4" height="11"/><rect x="13" y="1" width="4" height="16"/></svg></div><div><div class="rt">Risque de concentration</div><div class="rb3">50% du portefeuille sur une seule action qui chute de 40% = -20% sur le total. C'est ce que mesure le score HHI dans le simulateur. Règle : aucune position individuelle ne dépasse 10–15% du total.</div><span class="rl rlh">Évitable par diversification</span></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="ch" id="glossaire">
+  <div class="chi">
+    <div class="eye"><span class="enum">03</span><span class="eline"></span><span class="etag">Vocabulaire</span></div>
+    <h2 class="cht">Les mots que tu vas croiser.</h2>
+    <p class="chd">Poids, contribution, HHI… ces termes reviennent partout en finance. Si un mot du simulateur te perd, c'est ici qu'il faut chercher.</p>
+    <div class="gg">
+      <div class="gi"><div class="gterm">Pondération / Poids</div><div class="gdef">Part du capital total sur un actif. 10 000 € → 3 000 € sur Apple = poids de 30%. La somme de tous les poids doit faire 100%.</div><span class="gf">Poids = montant / capital total</span></div>
+      <div class="gi"><div class="gterm">Performance pondérée</div><div class="gdef">Performance globale tenant compte du poids de chaque actif. +50% avec 5% du capital pèse moins que +10% avec 40%.</div><span class="gf">Σ (poids × perf.) / 100</span></div>
+      <div class="gi"><div class="gterm">Contribution</div><div class="gdef">Impact réel d'un actif sur le résultat total. Apple +20% avec 30% du portefeuille = contribution de +6% au résultat global.</div><span class="gf">Contrib. = poids × perf. / 100</span></div>
+      <div class="gi"><div class="gterm">Indice HHI</div><div class="gdef">Mesure la concentration. Proche de 0 = parfaitement diversifié. Proche de 1 = tout sur une seule position. Utilisé aussi en droit antitrust.</div><span class="gf">HHI = Σ poids²</span></div>
+      <div class="gi"><div class="gterm">Diversification</div><div class="gdef">Répartir sur plusieurs actifs décorrélés. Quand l'un chute, l'autre compense. C'est le seul "repas gratuit" en finance — réduire le risque sans sacrifier le rendement.</div><span class="gf">+actifs décorrélés = −risque</span></div>
+      <div class="gi"><div class="gterm">Corrélation</div><div class="gdef">Si deux actifs montent ensemble : corrélation positive (+1). S'ils bougent en sens inverse : corrélation négative (-1). L'or et les actions sont souvent négativement corrélés.</div><span class="gf">De −1 (inverse) à +1 (identique)</span></div>
+      <div class="gi"><div class="gterm">Volatilité</div><div class="gdef">Amplitude des variations de prix. Un actif très volatil peut gagner ou perdre 30% en quelques mois. Mesurée par l'écart-type des rendements. Haute volatilité = opportunité ET danger.</div><span class="gf">σ = écart-type des rendements</span></div>
+      <div class="gi"><div class="gterm">Risk / Reward</div><div class="gdef">Rapport gain potentiel / risque pris. Un bon investissement offre un rendement espéré largement supérieur au risque de perte. Ne jamais risquer 100 pour espérer gagner 10.</div><span class="gf">Ratio = gain potentiel / perte max</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="ch" id="sim">
+  <div class="chi">
+    <div class="eye"><span class="enum">04</span><span class="eline"></span><span class="etag">Simulateur</span></div>
+    <h2 class="cht">À toi de jouer.</h2>
+    <p class="chd">Pars d'un modèle à gauche ou construis le tien de zéro. Le simulateur calcule la performance globale, le score de diversification et l'impact réel de chaque ligne.</p>
+    <div class="siml">
+      <div class="psb">
+        <div class="psbh"><div class="psbt">Portefeuilles modèles</div><div class="psbs">16 exemples · 5 catégories</div></div>
+        <div class="pcats">
+          <button class="cb on" onclick="fcat('all',this)">Tous</button>
+          <button class="cb" onclick="fcat('actions',this)">Actions</button>
+          <button class="cb" onclick="fcat('etf',this)">ETF</button>
+          <button class="cb" onclick="fcat('forex',this)">Forex</button>
+          <button class="cb" onclick="fcat('matieres',this)">Matières</button>
+          <button class="cb" onclick="fcat('immo',this)">Immo</button>
+        </div>
+        <div class="plist" id="plist"></div>
+      </div>
+      <div>
+        <div class="ip">
+          <div class="iph">
+            <div><div class="ipn" id="ipn">Portefeuille</div><div class="ips">Ajuste les poids et les performances.</div></div>
+            <button class="baddl" onclick="addRow()">+ Ajouter</button>
+          </div>
+          <div class="thead">
+            <div class="th">Actif <span class="tq" data-tip="Nom ou code boursier (ex: AAPL, LVMH, Or, EUR/USD)">?</span></div>
+            <div class="th">Poids % <span class="tq" data-tip="Part de ton capital. Total = 100%.">?</span></div>
+            <div class="th">Perf. % <span class="tq" data-tip="+12 = gain de 12% · −5 = perte de 5%">?</span></div>
+            <div class="th"></div>
+          </div>
+          <div class="ra" id="rows"></div>
+          <div class="ipf">
+            <div class="wb">
+              <div class="wbt"><span>Total alloué</span><span class="wbv" id="wbv">0%</span></div>
+              <div class="wbtr"><div class="wbf" id="wbf" style="width:0%"></div></div>
+              <div class="wbm" id="wbm">Objectif : 100%</div>
+            </div>
+            <button class="bgo" onclick="analyze()">Analyser →</button>
+          </div>
+        </div>
+        <div id="res" style="margin-top:14px;">
+          <div class="rh">
+            <div><div class="rht" id="rt">Résultats</div><div class="rhs" id="rs">—</div></div>
+            <button class="bred" onclick="document.getElementById('res').style.display='none'">← Modifier</button>
+          </div>
+          <div class="kg" id="kg"></div>
+          <div id="ib"></div>
+          <div class="c2">
+            <div class="cb2">
+              <div class="cbt">Répartition</div>
+              <div class="cbs">Part de capital par actif.</div>
+              <canvas id="pie" width="190" height="190" style="max-width:190px;margin:0 auto;display:block;"></canvas>
+              <div class="leg" id="leg"></div>
+            </div>
+            <div class="cb2">
+              <div class="cbt">Diversification</div>
+              <div class="cbs">Score HHI — plus c'est élevé, moins tu es concentré.</div>
+              <div class="sc">
+                <canvas id="ring" width="140" height="140" style="margin:0 auto;display:block;"></canvas>
+                <div class="sg" id="sg">—</div>
+                <div class="st" id="st">—</div>
+              </div>
+            </div>
+          </div>
+          <div class="db2">
+            <div class="dbt">Ligne par ligne</div>
+            <div class="dbs">La contribution = ce que chaque ligne apporte réellement au résultat final.</div>
+            <div style="overflow-x:auto"><table><thead><tr><th>Actif</th><th>Poids</th><th>Performance</th><th>Contribution</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+          </div>
+          <div class="tips" id="tips"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="fi">
+    <div class="fg">
+      <div>
+        <div class="fbr"><div class="lm" style="width:20px;height:20px;"><svg viewBox="0 0 14 14" fill="none" stroke="#0b1628" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,10 4,7 7,9 10,3 13,5"/></svg></div> Simulateur d'Action Online SK</div>
+        <div class="fbd">Un outil gratuit pour simuler, analyser et mieux comprendre ses investissements.</div>
+      </div>
+      <div class="fc"><h5>Contenu</h5><a href="#markets">Les marchés</a><a href="#risques">Les risques</a><a href="#glossaire">Glossaire</a><a href="#sim">Simulateur</a></div>
+      <div class="fc"><h5>Liens</h5><a href="#">À propos</a><a href="#">Mentions légales</a><a href="#">Disclaimer financier</a></div>
+    </div>
+    <div class="fb">
+      <div class="fl">Fait par <em>Sacha Kouyoumdjian</em> — tous droits réservés © 2025. Code protégé — reproduction interdite.<br><strong>À noter :</strong> Simulateur d'Action Online SK est un outil pédagogique. Il ne constitue pas un conseil en investissement ni une recommandation financière. Les données sont fournies à titre illustratif uniquement. Investir comporte un risque de perte en capital.</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+const COL=['#e63946','#22c55e','#60a5fa','#f59e0b','#a78bfa','#06b6d4','#f97316','#34d399','#f472b6','#38bdf8'];
+const PS=[
+  {id:'luxe',cat:'actions',name:'Luxe européen',risk:'high',meta:'5 actions · Europe',rows:[{t:'RMS — Hermès',w:35,p:14.2},{t:'MC — LVMH',w:25,p:-8.1},{t:'KER — Kering',w:15,p:-22.4},{t:'CFR — Richemont',w:15,p:6.7},{t:'EL — Estée Lauder',w:10,p:-31.5}]},
+  {id:'tech',cat:'actions',name:'Tech US',risk:'high',meta:'5 actions · NASDAQ',rows:[{t:'AAPL — Apple',w:28,p:18.5},{t:'MSFT — Microsoft',w:25,p:22.1},{t:'NVDA — Nvidia',w:22,p:171.2},{t:'GOOGL — Alphabet',w:14,p:8.4},{t:'META — Meta',w:11,p:149.5}]},
+  {id:'cac',cat:'actions',name:'CAC 40 diversifié',risk:'med',meta:'6 actions · France',rows:[{t:'TTE — TotalEnergies',w:18,p:8.3},{t:'BNP — BNP Paribas',w:16,p:-1.8},{t:'SAN — Sanofi',w:16,p:12.1},{t:'AIR — Airbus',w:17,p:6.9},{t:'MC — LVMH',w:16,p:-8.1},{t:"OR — L'Oréal",w:17,p:3.4}]},
+  {id:'banking',cat:'actions',name:'Banques mondiales',risk:'med',meta:'5 actions · Finance',rows:[{t:'JPM — JPMorgan',w:28,p:27.4},{t:'BAC — Bank of America',w:22,p:18.2},{t:'BNP — BNP Paribas',w:20,p:-1.8},{t:'HSBC',w:18,p:12.6},{t:'UBS',w:12,p:9.1}]},
+  {id:'energie',cat:'actions',name:'Énergie & Transition',risk:'high',meta:'5 actions · Énergie',rows:[{t:'XOM — ExxonMobil',w:22,p:14.3},{t:'TTE — TotalEnergies',w:20,p:8.3},{t:'ENPH — Enphase',w:18,p:-38.2},{t:'NEE — NextEra',w:20,p:-12.4},{t:'BP',w:20,p:2.1}]},
+  {id:'sante',cat:'actions',name:'Santé & Pharma',risk:'safe',meta:'5 actions · Défensif',rows:[{t:'LLY — Eli Lilly',w:25,p:58.6},{t:'NVO — Novo Nordisk',w:22,p:29.4},{t:'JNJ — J&J',w:20,p:-4.8},{t:'MRK — Merck',w:18,p:12.3},{t:'SAN — Sanofi',w:15,p:12.1}]},
+  {id:'etf-monde',cat:'etf',name:'ETF Monde passif',risk:'safe',meta:'4 ETF · Global',rows:[{t:'IWDA — MSCI World',w:50,p:19.8},{t:'EIMI — Émergents',w:15,p:3.2},{t:'CSPX — S&P 500',w:25,p:24.2},{t:'ERNS — Euro Stoxx',w:10,p:8.6}]},
+  {id:'etf-thema',cat:'etf',name:'ETF thématiques IA',risk:'high',meta:'4 ETF · Tech & IA',rows:[{t:'BOTZ — Robotique & IA',w:30,p:24.8},{t:'HACK — Cybersécurité',w:25,p:14.2},{t:'ICLN — Clean Energy',w:25,p:-18.6},{t:'NERD — Gaming',w:20,p:-22.1}]},
+  {id:'etf-div',cat:'etf',name:'ETF dividendes',risk:'safe',meta:'3 ETF · Revenus',rows:[{t:'VHYL — Vanguard HY',w:40,p:9.4},{t:'SDIV — Global X',w:30,p:4.2},{t:'IDVY — iShares Div EU',w:30,p:7.8}]},
+  {id:'forex-maj',cat:'forex',name:'Paires majeures',risk:'high',meta:'5 paires · Forex',rows:[{t:'EUR/USD',w:30,p:-3.8},{t:'USD/JPY',w:25,p:8.2},{t:'GBP/USD',w:20,p:-1.4},{t:'USD/CHF',w:15,p:2.9},{t:'AUD/USD',w:10,p:-5.2}]},
+  {id:'forex-em',cat:'forex',name:'Devises émergentes',risk:'high',meta:'5 devises · EM',rows:[{t:'USD/BRL — Brésil',w:22,p:12.4},{t:'USD/TRY — Turquie',w:18,p:38.6},{t:'USD/ZAR — Afrique du Sud',w:20,p:9.8},{t:'USD/INR — Inde',w:22,p:-2.1},{t:'USD/MXN — Mexique',w:18,p:-14.3}]},
+  {id:'mat-refuge',cat:'matieres',name:'Métaux précieux',risk:'med',meta:'4 métaux · Refuge',rows:[{t:'Or (XAU)',w:45,p:13.2},{t:'Argent (XAG)',w:25,p:8.7},{t:'Platine (XPT)',w:20,p:-4.3},{t:'Palladium',w:10,p:-28.6}]},
+  {id:'mat-energy',cat:'matieres',name:'Énergie & Pétrole',risk:'high',meta:'4 matières · Pétrole',rows:[{t:'Brent Crude',w:35,p:4.8},{t:'WTI Crude',w:30,p:3.6},{t:'Natural Gas',w:25,p:-28.4},{t:'Charbon',w:10,p:-18.2}]},
+  {id:'mat-agri',cat:'matieres',name:'Agriculture',risk:'med',meta:'4 matières · Agri',rows:[{t:'Blé (CBOT)',w:30,p:12.4},{t:'Maïs',w:25,p:8.8},{t:'Soja',w:25,p:-4.2},{t:'Café arabica',w:20,p:34.6}]},
+  {id:'reits-us',cat:'immo',name:'REITs américains',risk:'med',meta:'4 REITs · USA',rows:[{t:'PLD — Prologis',w:28,p:2.4},{t:'AMT — American Tower',w:22,p:-12.8},{t:'EQIX — Equinix',w:25,p:8.6},{t:'AVB — AvalonBay',w:25,p:3.9}]},
+  {id:'reits-eu',cat:'immo',name:'Foncières européennes',risk:'med',meta:'4 foncières · Europe',rows:[{t:'Unibail-Rodamco',w:30,p:18.4},{t:'Gecina',w:25,p:-2.8},{t:'Covivio',w:25,p:4.2},{t:'Icade',w:20,p:-8.6}]},
+];
+
+let rows=[],rowId=0,selId=null;
+
+function rl(cat){
+  const f=cat==='all'?PS:PS.filter(p=>p.cat===cat);
+  document.getElementById('plist').innerHTML=f.map(p=>`<div class="pi ${selId===p.id?'sel':''}" id="pi-${p.id}" onclick="lp('${p.id}')"><div class="pin">${p.name}<span class="pb pb-${p.risk}">${p.risk==='safe'?'Défensif':p.risk==='med'?'Modéré':'Risqué'}</span></div><div class="pim">${p.meta}</div></div>`).join('');
+}
+
+function fcat(c,btn){
+  document.querySelectorAll('.cb').forEach(b=>b.classList.remove('on'));btn.classList.add('on');rl(c);
+}
+
+function lp(id){
+  const p=PS.find(x=>x.id===id);if(!p)return;
+  selId=id;document.getElementById('rows').innerHTML='';rows=[];rowId=0;
+  p.rows.forEach(r=>addRow(r.t,r.w,r.p));
+  document.getElementById('ipn').textContent=p.name;
+  document.getElementById('res').style.display='none';
+  rl(document.querySelector('.cb.on')?.textContent==='Tous'?'all':PS.find(x=>x.id===id)?.cat||'all');
+  document.querySelectorAll('.pi').forEach(e=>e.classList.remove('sel'));
+  document.getElementById('pi-'+id)?.classList.add('sel');
+  setTimeout(()=>document.getElementById('sim').scrollIntoView({behavior:'smooth',block:'start'}),60);
+  ub();
+}
+
+function addRow(t='',w='',p=''){
+  const id=rowId++;rows.push(id);
+  const d=document.createElement('div');d.className='sr';d.id='sr-'+id;
+  d.innerHTML=`<input type="text" placeholder="ex: AAPL, Or, EUR/USD" value="${t}" id="t-${id}" oninput="ub()"><input type="number" placeholder="25" min="0" max="100" step="1" value="${w}" id="w-${id}" oninput="ub()"><input type="number" placeholder="+12.5" step="0.1" value="${p}" id="p-${id}"><button class="bd" onclick="dr(${id})">×</button>`;
+  document.getElementById('rows').appendChild(d);ub();
+}
+
+function dr(id){
+  const el=document.getElementById('sr-'+id);
+  if(el){el.style.opacity='0';el.style.transform='translateX(-5px)';setTimeout(()=>el.remove(),150);}
+  rows=rows.filter(r=>r!==id);setTimeout(ub,160);
+}
+
+function gd(){
+  return rows.map(id=>({t:document.getElementById('t-'+id)?.value.trim()||'',w:parseFloat(document.getElementById('w-'+id)?.value)||0,p:parseFloat(document.getElementById('p-'+id)?.value)||0,id})).filter(r=>r.t);
+}
+
+function ub(){
+  const data=gd(),tot=data.reduce((s,r)=>s+r.w,0);
+  document.getElementById('wbf').style.width=Math.min(tot,100)+'%';
+  document.getElementById('wbv').textContent=tot.toFixed(0)+'%';
+  const m=document.getElementById('wbm');
+  if(Math.abs(tot-100)<0.5){document.getElementById('wbf').style.background='var(--em)';m.textContent='✓ Répartition complète.';m.style.color='var(--em)';}
+  else if(tot>100){document.getElementById('wbf').style.background='var(--rb)';m.textContent=`Total trop élevé (${tot.toFixed(0)}%).`;m.style.color='var(--rb)';}
+  else{document.getElementById('wbf').style.background='var(--am)';m.textContent=`Il manque ${(100-tot).toFixed(0)}% pour atteindre 100%.`;m.style.color='var(--am)';}
+}
+
+function analyze(){
+  const data=gd();
+  if(data.length<2){alert('Ajoute au moins 2 actifs.');return;}
+  const tw=data.reduce((s,r)=>s+r.w,0);if(tw<1){alert('Renseigne les poids.');return;}
+  data.forEach(r=>r.wn=r.w/tw*100);
+  const gp=data.reduce((s,r)=>s+r.wn/100*r.p,0);
+  const best=[...data].sort((a,b)=>b.p-a.p)[0];
+  const worst=[...data].sort((a,b)=>a.p-b.p)[0];
+  const big=[...data].sort((a,b)=>b.wn-a.wn)[0];
+  const n=data.length,hhi=data.reduce((s,r)=>s+Math.pow(r.wn/100,2),0);
+  const ds=Math.max(0,Math.min(100,Math.round((1-(hhi-1/n)/(1-1/n))*100)));
+  const sign=gp>=0?'+':'';
+  document.getElementById('rt').textContent=document.getElementById('ipn').textContent;
+  document.getElementById('rs').textContent=`${n} actif${n>1?'s':''} · ${new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}`;
+  document.getElementById('kg').innerHTML=[
+    {l:'Performance globale',v:sign+gp.toFixed(2)+'%',c:gp>=0?'vp':'vn',s:'Rendement pondéré',lc:gp>=0?'var(--em)':'var(--rb)'},
+    {l:'Meilleure position',v:best.t.split('—')[0].trim(),c:'vg',s:(best.p>=0?'+':'')+best.p.toFixed(1)+'%',lc:'var(--gold)'},
+    {l:'Diversification',v:ds+'/100',c:ds>=60?'vp':ds>=40?'vt':'vn',s:ds>=70?'Bien réparti':ds>=45?'Passable':'Concentré',lc:ds>=60?'var(--em)':ds>=40?'var(--am)':'var(--rb)'},
+    {l:'Nb. actifs',v:n,c:'vt',s:n>=8?'Bonne quantité':n>=4?'Correct':'Trop peu',lc:'var(--t2)'},
+  ].map(k=>`<div class="kc"><div class="kcl" style="background:${k.lc}"></div><div class="klab">${k.l}</div><div class="kval ${k.c}">${k.v}</div><div class="ksub">${k.s}</div></div>`).join('');
+  let ic,itx;
+  if(gp>=15){ic='ig';itx=`<strong>Performance solide à ${sign}${gp.toFixed(1)}%.</strong> ${best.t.split('—')[0].trim()} porte l'essentiel des gains. Surveille sa pondération — si elle dépasse 40%, le portefeuille devient trop dépendant d'une seule ligne.`;}
+  else if(gp>=0){ic='ii';itx=`<strong>Portefeuille positif à ${sign}${gp.toFixed(1)}%.</strong> Résultat raisonnable. Les actifs négatifs compensent partiellement les gagnants. Regarde le tableau pour identifier ce qui freine.`;}
+  else if(gp>=-10){ic='iw';itx=`<strong>Perte modérée : ${gp.toFixed(1)}%.</strong> ${worst.t.split('—')[0].trim()} (${worst.p.toFixed(1)}%) pèse sur le résultat. Interroge-toi : cette perte est-elle temporaire ou structurelle ?`;}
+  else{ic='ir';itx=`<strong>Perte significative : ${gp.toFixed(1)}%.</strong> ${worst.t.split('—')[0].trim()} (${worst.p.toFixed(1)}%) est le problème principal. Une recomposition s'impose.`;}
+  document.getElementById('ib').innerHTML=`<div class="ib ${ic}">${itx}</div>`;
+  dpie(data);dring(ds);
+  const grades=[{v:80,g:'A',t:'Excellent — risque bien distribué'},{v:60,g:'B',t:'Correct — quelques concentrations'},{v:40,g:'C',t:'Faible — risque élevé'},{v:0,g:'D',t:'Très concentré — à corriger'}];
+  const gr=grades.find(g=>ds>=g.v);const gc=ds>=80?COL[1]:ds>=60?COL[4]:ds>=40?COL[0]:COL[2];
+  document.getElementById('sg').textContent=gr.g;document.getElementById('sg').style.color=gc;
+  document.getElementById('st').textContent=gr.t;
+  document.getElementById('leg').innerHTML=data.map((r,i)=>`<div class="lr"><span class="ld" style="background:${COL[i%COL.length]}"></span><span class="ln">${r.t}</span><span class="lp">${r.wn.toFixed(1)}%</span></div>`).join('');
+  const mp=Math.max(...data.map(r=>Math.abs(r.p)),1);
+  document.getElementById('tb').innerHTML=data.map((r,i)=>{
+    const cb=r.wn/100*r.p,bw=Math.round(Math.abs(r.p)/mp*55),bc=r.p>=0?COL[1]:COL[2];
+    const tag=r===best?'<span class="tg tgb">↑ meilleure</span>':r===worst?'<span class="tg tgw">↓ moins bonne</span>':'';
+    return`<tr><td><div class="tc"><span class="td" style="background:${COL[i%COL.length]}"></span>${r.t}</div></td><td style="font-family:var(--mono);color:var(--t2)">${r.wn.toFixed(1)}%</td><td><div class="bc"><span style="font-family:var(--mono);color:${bc}">${r.p>=0?'+':''}${r.p.toFixed(2)}%</span><div class="bt"><div class="bf" style="width:${bw}px;background:${bc}"></div></div></div></td><td style="font-family:var(--mono);color:${cb>=0?COL[1]:COL[2]}">${cb>=0?'+':''}${cb.toFixed(2)}%</td><td>${tag}</td></tr>`;
+  }).join('');
+  const tips=[];
+  if(ds<55)tips.push(`Score de diversification faible (${ds}/100). Ajoute des actifs de catégories différentes : si tu as surtout des actions, ajoute un ETF ou de l'or.`);
+  if(big.wn>40)tips.push(`<strong>${big.t.split('—')[0].trim()}</strong> représente ${big.wn.toFixed(0)}% du portefeuille. Règle standard : aucun actif individuel ne devrait dépasser 10–15%.`);
+  if(n<5)tips.push(`Seulement ${n} positions. Un portefeuille équilibré contient généralement entre 10 et 25 lignes sur plusieurs secteurs et géographies.`);
+  if(worst.p<-20)tips.push(`<strong>${worst.t.split('—')[0].trim()}</strong> perd ${worst.p.toFixed(1)}%. S'agit-il d'une correction temporaire ou d'un problème structurel ? La réponse change complètement la décision à prendre.`);
+  if(!tips.length)tips.push(`Portefeuille bien construit. Pense à rééquilibrer périodiquement : si un actif prend beaucoup de valeur, son poids augmente et concentre progressivement le risque.`);
+  document.getElementById('tips').innerHTML=`<div class="tipst"><svg width="14" height="14" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:7px"><path d="M9 1l2 6h6l-5 4 2 6-5-4-5 4 2-6L1 7h6z"/></svg>Points d'attention</div><div class="tipsi">${tips.map(t=>`<div class="tipi">${t}</div>`).join('')}</div>`;
+  document.getElementById('res').style.display='block';
+  setTimeout(()=>document.getElementById('res').scrollIntoView({behavior:'smooth',block:'start'}),60);
+}
+
+function dpie(data){
+  const c=document.getElementById('pie');c.width=190;c.height=190;
+  const ctx=c.getContext('2d'),cx=95,cy=95,r=86,ir=50;
+  ctx.clearRect(0,0,190,190);let a=-Math.PI/2;
+  const tot=data.reduce((s,r)=>s+r.wn,0);
+  data.forEach((d,i)=>{const sl=d.wn/tot*Math.PI*2;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,a,a+sl);ctx.closePath();ctx.fillStyle=COL[i%COL.length];ctx.fill();ctx.strokeStyle='#0f1e36';ctx.lineWidth=2;ctx.stroke();a+=sl;});
+  ctx.beginPath();ctx.arc(cx,cy,ir,0,Math.PI*2);ctx.fillStyle='#162844';ctx.fill();
+  ctx.fillStyle='#f0f4f8';ctx.font='500 11px "DM Sans",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(data.length+' actifs',cx,cy);
+}
+
+function dring(score){
+  const c=document.getElementById('ring');const ctx=c.getContext('2d'),cx=70,cy=70,r=55;
+  ctx.clearRect(0,0,140,140);
+  ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.strokeStyle='#162844';ctx.lineWidth=11;ctx.stroke();
+  const col=score>=80?COL[1]:score>=60?COL[4]:score>=40?COL[0]:COL[2];
+  ctx.beginPath();ctx.arc(cx,cy,r,-Math.PI/2,-Math.PI/2+score/100*Math.PI*2);ctx.strokeStyle=col;ctx.lineWidth=11;ctx.lineCap='round';ctx.stroke();
+  ctx.fillStyle='#f0f4f8';ctx.font='600 18px "DM Sans",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(score,cx,cy-5);
+  ctx.font='400 10px "DM Mono",monospace';ctx.fillStyle='#4a6b8a';ctx.fillText('/100',cx,cy+12);
+}
+
+rl('all');addRow('','','');addRow('','','');
+</script>
+</body>
+</html>
